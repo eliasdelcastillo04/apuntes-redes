@@ -332,11 +332,16 @@ body {
   color: var(--text);
 }
 
-.prose > h3 {
+.prose > h3,
+.prose > h4 {
   margin: 24px 0 8px;
   font-size: var(--text-body);
   font-weight: 700;
   color: var(--text);
+}
+
+.prose > h4 {
+  color: var(--accent);
 }
 
 .prose p,

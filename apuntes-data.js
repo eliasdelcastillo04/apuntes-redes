@@ -82,5 +82,125 @@ A diferencia del modelo rígido de OSI, la arquitectura TCP/IP no exige utilizar
 | **Red ↔ Enlace de Datos** | Interfaz Red / Acceso a la Red *(subcapa LLC en IEEE 802)* | Identificador de protocolo (ej. \`0x0800\` IPv4, \`0x86dd\` IPv6) | Paquetes / Datagramas IP, notificación de errores |
 | **Enlace de Datos ↔ Física** | Interfaz Enlace / Física | — | Tramas hacia bits |
 | **Física ↔ Medio** | Interfaz física con el medio | Conectores físicos y pines | Flujo de bits convertido en señales físicas |`
+  },
+  {
+    id: "dispositivos-de-red-y-dominios",
+    title: "Dispositivos de Red, Interconexión y Dominios de Colisión y Broadcast",
+    date: "14 dic 2026",
+    markdown: `# Dispositivos de Red, Interconexión y Dominios de Colisión y Broadcast
+
+En las distintas unidades teóricas y en la bibliografía de la materia, el equipamiento de red se divide entre **dispositivos de interconexión (o sistemas intermedios)** —que conforman la infraestructura de comunicación— y **dispositivos terminales (o sistemas finales)**.
+
+---
+
+## 1. Los 6 Dispositivos Centrales de Interconexión (Teoría 4)
+
+Son los equipos estudiados específicamente para conectar redes de área local (LAN) o computadoras distantes, clasificados según la capa del modelo OSI en la que operan y el tipo de dirección que analizan:
+
+### A. Capa 1 — Física
+Operan exclusivamente a nivel de **bits** y señales eléctricas, ópticas o inalámbricas, sin capacidad para leer direcciones ni filtrar el tráfico:
+
+- **Repetidor (*Repeater*):**
+  - **Función:** Dispositivo con un puerto de entrada y uno de salida cuya función es **regenerar y retemporizar las señales** de red a nivel de bits.
+  - **Uso:** Permite superar el desvanecimiento (atenuación) por la distancia, aumentando tanto el alcance del medio de transmisión como la cantidad de nodos conectados. También se emplea en comunicaciones inalámbricas.
+  - **Limitación:** No filtra tráfico (todos los bits que llegan al repetidor se reenvían a todos los demás segmentos) ni segmenta la red (mantiene un único dominio de colisión y de broadcast).
+
+- **Concentrador (*Hub*):**
+  - **Función:** Es un **repetidor multipuerto** (habitualmente de 4, 8, 12 o 24 bocas) que combina amplificación, retemporización y conectividad.
+  - **Uso:** Se utiliza para crear un punto de conexión central económico y sencillo, aumentando la confiabilidad física (la falla en un cable individual no afecta al resto de la red).
+  - **Limitación:** Al igual que el repetidor, reenvía todo dato recibido por un puerto hacia todos los demás puertos y no segmenta la red (mantiene un único dominio de colisión y de broadcast).
+
+### B. Capa 2 — Enlace de Datos
+Operan procesando **tramas** y utilizando **direcciones físicas (MAC)**:
+
+- **Puente (*Bridge*):**
+  - **Función:** Conecta segmentos de una LAN (que utilicen el mismo protocolo) y **toma decisiones de transferencia** para mejorar el rendimiento. Emplea **tablas de direcciones físicas (MAC)** para filtrar el tráfico: analiza las tramas entrantes y las reenvía a otro segmento o las descarta si el destino es local, logrando que el tráfico local permanezca en su segmento.
+  - **Ventajas y limitaciones:** Controla el flujo de datos, maneja errores de transmisión y **reduce los dominios de colisión** (áreas donde los paquetes pueden interferir entre sí). Como desventaja, puede generar cuellos de botella y no detiene el tráfico de difusión, pudiendo provocar **tormentas de broadcast**.
+
+- **Conmutador (*Switch*):**
+  - **Función:** Es un **puente multipuerto** que reemplaza a los hubs para concentrar la conectividad y hacer más eficiente la transmisión de datos. Conmuta los datos **únicamente hacia el puerto específico** donde está conectado el host destino.
+  - **Microsegmentación y rendimiento:** Aplica **microsegmentación** (cada puerto actúa como un micropuente individual que otorga el ancho de banda total a la estación conectada). Ofrece bajos niveles de latencia, alta velocidad y soporte para **redes LAN virtuales (VLAN)** para segmentar una red física en subredes lógicas. *(En la bibliografía también se mencionan los **conmutadores de Capa 3** y conmutadores ATM).*
+  - **Dominios:** Divide los dominios de colisión (crea dominios independientes por puerto), pero **todos los hosts conectados al switch siguen perteneciendo al mismo dominio de broadcast**.
+
+### C. Capa 3 — Red / Internet
+Operan con **paquetes**, **direccionamiento lógico (IP)** y ejecutan el protocolo IP en el modelo TCP/IP:
+
+- **Enrutador (*Router*):**
+  - **Función:** Dispositivo de conmutación de paquetes que **interconecta redes y subredes distintas** (posee interfaces **LAN y WAN**, además de una conexión directa a consola para configuración). Permite la comunicación entre computadoras en cualquier parte del mundo.
+  - **Procesos principales:** Ejecuta dos tareas centrales:
+    1. **Reenvío:** Examinar la dirección de red de cada paquete entrante, buscar en su **tabla de enrutamiento** (alojada en RAM) y conmutarlo hacia la línea o puerto de salida adecuado.
+    2. **Enrutamiento:** Ejecutar algoritmos y protocolos de enrutamiento interior (**IGP** como RIP, IGRP, EIGRP u OSPF) o entre Sistemas Autónomos para construir y actualizar dichas tablas según métricas como densidad del tráfico, medio o ancho de banda.
+  - **Segmentación y latencia:** Produce el **nivel más alto de segmentación**, ya que separa tanto los dominios de colisión como los **dominios de broadcast**. Por la complejidad de su procesamiento, opera con mayor nivel de latencia que un switch. En cada subred, la interfaz del router conectada a la LAN actúa como **gateway predeterminado** (*default gateway*) para los dispositivos. *(En diseño de backbone se distinguen además routers centrales o **core** y de borde o **edge**).*
+
+### D. Capa 7 — Aplicación
+
+- **Pasarela (*Gateway*):**
+  - **Función:** Opera a nivel de **Capa de Aplicación** y sirve como punto de entrada o salida utilizado para interconectar redes o sistemas **completamente distintos**.
+  - **Uso:** Actúa como **traductor** entre dos sistemas que no utilizan los mismos protocolos de comunicación, formatos de estructuras de datos, lenguajes o arquitecturas, traduciendo la información de la red emisora al formato de la red destino. En la práctica también se configura en una red local para dar acceso hacia una red exterior o Internet mediante **Traducción de Direcciones de Red (NAT)** y enmascaramiento de IP (*IP Masquerading*).
+
+---
+
+## 2. Dispositivos de Enlace WAN y Comunicación Serial (Teoría 5 y Bibliografía)
+
+Al conectar redes locales con proveedores de servicios (ISP) o enlaces de área amplia, intervienen otros dispositivos y roles físicos:
+
+- **Módem / CSU-DSU:** El módem transforma un flujo de bits digitales en señales analógicas y viceversa (incluyendo variantes como módem telefónico, módem DSL, cable módem y módem de distancia limitada dentro de edificios).
+- **Roles DCE y DTE:** En los enlaces WAN, el módem (o CSU/DSU) actúa como **DCE (*Equipo de Comunicación de Datos*)**, suministrando los servicios de temporización (*clocking*) y adaptando los datos para la red del proveedor. El router del cliente o equipo terminal en el otro extremo actúa como **DTE (*Equipo Terminal de Datos*)**, ajustándose a esa temporización. *(En redes RDSI cumplen roles equivalentes el equipo terminal **TE** y el terminador de red **NT**).*
+
+---
+
+## 3. Otros Dispositivos de Acceso Inalámbrico y Seguridad (Bibliografía)
+
+- **Punto de Acceso (*Access Point* - AP):** En redes LAN inalámbricas (estándar IEEE 802.11), es la entidad que funciona como estación y brinda acceso a los equipos inalámbricos hacia el sistema de distribución.
+- **Cortafuegos (*Firewall*):** Equipo intermedio ubicado entre la red interna (LAN) y redes externas como Internet para proveer seguridad y control de acceso.
+
+---
+
+## 4. Dispositivos Terminales o Sistemas Finales (*End Systems*)
+
+A diferencia de todos los anteriores (que son sistemas intermedios que posibilitan la comunicación), los **dispositivos terminales** son aquellos con los que interactúa el usuario final o que soportan aplicaciones de red:
+
+- Computadoras de escritorio, estaciones de trabajo y laptops.
+- Servidores de aplicaciones e información.
+- Teléfonos IP, PDAs, equipos de videoconferencia e impresoras de red.
+- Periféricos conectados en redes de área de escritorio (DAN) mediante Bluetooth o radio, como mouse, teclados, auriculares y joysticks.
+
+---
+
+## 5. ¿Qué son los Dominios de Colisión y los Dominios de Broadcast?
+
+Ambos conceptos definen **hasta dónde se propaga un problema o un tipo de tráfico** dentro de una red, y son clave para entender por qué se segmenta una LAN con switches y routers.
+
+### Dominio de Colisión (Capa 1 / Capa 2)
+- **Definición:** Es el segmento o conjunto de dispositivos de una red que **comparten el mismo medio físico de transmisión**, de modo que si dos o más equipos transmiten al mismo tiempo, sus señales chocan (**colisionan**), se corrompen y deben retransmitirse (usando mecanismos como CSMA/CD en Ethernet compartido).
+- **Problema:** Cuantos más dispositivos compartan un mismo dominio de colisión, menor es el ancho de banda efectivo y mayor la cantidad de colisiones y retransmisiones.
+- **Cómo afectan los dispositivos:**
+  - **Repetidores y Hubs (Capa 1):** **No** dividen el dominio de colisión; lo extienden. Todos los equipos conectados a un hub forman **1 único dominio de colisión**.
+  - **Bridges y Switches (Capa 2):** **Sí** dividen los dominios de colisión. En un switch moderno, **cada puerto es su propio dominio de colisión** (microsegmentación).
+  - **Routers (Capa 3):** También separan dominios de colisión (cada interfaz del router delimita uno distinto).
+
+### Dominio de Broadcast (Capa 2 / Capa 3)
+- **Definición:** Es el conjunto de dispositivos de una red que **reciben una trama de difusión (*broadcast*)** enviada por cualquiera de ellos (por ejemplo, una consulta **ARP** enviada a la dirección MAC \`FF:FF:FF:FF:FF:FF\` o una solicitud DHCP).
+- **Problema:** Todo host dentro del mismo dominio de broadcast debe recibir y procesar cada paquete de difusión. Si la red crece demasiado sin segmentarse, el tráfico de difusión puede saturar el ancho de banda y el CPU de los equipos (**tormenta de broadcast**).
+- **Cómo afectan los dispositivos:**
+  - **Repetidores y Hubs (Capa 1):** Reenvían el broadcast a todos los puertos (**1 único dominio de broadcast**).
+  - **Bridges y Switches (Capa 2):** Por defecto **no** bloquean broadcasts: cuando reciben una trama dirigida a \`FF:FF:FF:FF:FF:FF\`, la inundan (*flooding*) por todos los puertos salvo el de origen. Todos los puertos de un switch (sin VLANs) pertenecen al **mismo dominio de broadcast**. *(La única excepción en Capa 2 es configurar **VLANs**, donde cada VLAN crea un dominio de broadcast lógico separado).*
+  - **Routers (Capa 3):** **Sí** dividen los dominios de broadcast. Un router **no reenvía** tráfico de broadcast de una red a otra por defecto: **cada interfaz de red del router define un dominio de broadcast independiente**.
+
+> **Regla rápida de parcial:** Un **Hub** mantiene 1 dominio de colisión y 1 de broadcast. Un **Switch** crea 1 dominio de colisión por puerto, pero mantiene 1 solo dominio de broadcast (salvo que haya VLANs). Un **Router** separa ambos: cada interfaz conectada a una red distinta es un dominio de broadcast (y de colisión) independiente.
+
+---
+
+## 📊 Cuadro Resumen de los Dispositivos de Interconexión
+
+| Dispositivo | Capa OSI | Dirección / Criterio | Función Principal | Impacto en Dominios |
+| :--- | :--- | :--- | :--- | :--- |
+| **Repetidor** | Capa 1 (Física) | Ninguna (Bits) | Regenera y retemporiza señales para ampliar alcance y nodos | No segmenta (1 colisión / 1 broadcast) |
+| **Hub** | Capa 1 (Física) | Ninguna (Bits) | Repetidor multipuerto; concentra conexiones enviando todo a todos | No segmenta (1 colisión / 1 broadcast) |
+| **Puente (*Bridge*)** | Capa 2 (Enlace) | Física (**MAC**) | Conecta segmentos LAN y filtra tramas según tabla de direcciones | Divide colisión; mismo broadcast |
+| **Switch** | Capa 2 (Enlace) | Física (**MAC**) | Puente multipuerto; microsegmentación al puerto destino y VLANs | Divide colisión (1 por puerto); mismo broadcast |
+| **Router** | Capa 3 (Red) | Lógica (**IP**) | Enruta paquetes entre redes distintas usando tablas de enrutamiento | **Separa ambos**: colisión y broadcast |
+| **Gateway** | Capa 7 (Aplicación) | Protocolos / NAT | Traduce protocolos/arquitecturas dispares y aplica NAT | Conecta sistemas heterogéneos |
+| **Módem (DCE)** | Capa 1 (Enlace físico) | Señales / Temporización | Modula/demodula y da sincronismo (*clocking*) al DTE en WAN | Enlace punto a punto |`
   }
 ];

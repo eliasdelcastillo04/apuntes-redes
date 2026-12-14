@@ -126,7 +126,7 @@
       }
 
       // Headings
-      const headingMatch = /^(#{1,3})\s+(.+)$/.exec(trimmed);
+      const headingMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
       if (headingMatch) {
         const level = headingMatch[1].length;
         const rawText = headingMatch[2].trim();
@@ -162,28 +162,34 @@
         continue;
       }
 
-      // Unordered list (supports 1 nested level)
-      if (/^-\s+/.test(trimmed)) {
+      // Unordered list (supports 1 nested level, - or *)
+      if (/^[-*]\s+/.test(trimmed)) {
         let listHtml = "<ul>";
-        while (i < lines.length && /^\s*-\s+/.test(lines[i])) {
-          const itemMatch = /^(\s*)-\s+(.+)$/.exec(lines[i]);
-          const indent = itemMatch[1].length;
-          const content = itemMatch[2];
+        while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+          const indentMatch = /^(\s*)/.exec(lines[i]);
+          const indent = indentMatch[1].length;
           if (indent >= 2) {
-            // Nested list inside previous <li>
             if (listHtml.endsWith("</li>")) {
               listHtml = listHtml.slice(0, -5);
             }
-            listHtml += "<ul>";
-            while (i < lines.length && /^\s{2,}-\s+/.test(lines[i])) {
-              const subText = lines[i].replace(/^\s*-\s+/, "");
+            const isOrdered = /^\s{2,}\d+\.\s+/.test(lines[i]);
+            const tag = isOrdered ? "ol" : "ul";
+            listHtml += `<${tag}>`;
+            while (
+              i < lines.length &&
+              (isOrdered ? /^\s{2,}\d+\.\s+/.test(lines[i]) : /^\s{2,}[-*]\s+/.test(lines[i]))
+            ) {
+              const subText = lines[i].replace(/^\s*(?:[-*]|\d+\.)\s+/, "");
               listHtml += "<li>" + renderInline(subText) + "</li>";
               i++;
             }
-            listHtml += "</ul></li>";
-          } else {
+            listHtml += `</${tag}></li>`;
+          } else if (/^[-*]\s+/.test(lines[i].trim())) {
+            const content = lines[i].replace(/^\s*[-*]\s+/, "");
             listHtml += "<li>" + renderInline(content) + "</li>";
             i++;
+          } else {
+            break;
           }
         }
         listHtml += "</ul>";
@@ -209,7 +215,7 @@
       while (
         i < lines.length &&
         lines[i].trim() &&
-        !/^(#{1,3}\s+|---+$|```|>|\|\s*|\s*-\s+|\s*\d+\.\s+)/.test(lines[i].trim())
+        !/^(#{1,4}\s+|---+$|```|>|\|\s*|\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i].trim())
       ) {
         paraLines.push(lines[i].trim());
         i++;
