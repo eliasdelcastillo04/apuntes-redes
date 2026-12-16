@@ -202,5 +202,434 @@ Ambos conceptos definen **hasta dónde se propaga un problema o un tipo de tráf
 | **Router** | Capa 3 (Red) | Lógica (**IP**) | Enruta paquetes entre redes distintas usando tablas de enrutamiento | **Separa ambos**: colisión y broadcast |
 | **Gateway** | Capa 7 (Aplicación) | Protocolos / NAT | Traduce protocolos/arquitecturas dispares y aplica NAT | Conecta sistemas heterogéneos |
 | **Módem (DCE)** | Capa 1 (Enlace físico) | Señales / Temporización | Modula/demodula y da sincronismo (*clocking*) al DTE en WAN | Enlace punto a punto |`
+  },
+  {
+    id: "unidad-1-introduccion",
+    title: "Unidad 1: Introducción a las Redes y Teoría de la Información",
+    date: "16 dic 2026",
+    markdown: `# Unidad 1: Introducción a las Redes de Computadoras
+
+## 1. Definición de Red de Computadoras
+
+Según Andrew Tanenbaum, una **red de computadoras** es un **conjunto de computadoras autónomas interconectadas mediante una tecnología que permite intercambiar información**.
+
+- **Autónomas:** Ninguna máquina controla ni puede forzar el encendido, apagado o ejecución de otra; cada una posee su propia CPU, memoria y sistema operativo independiente (a diferencia de un sistema maestro-esclavo).
+- **Interconectadas:** Disponen de un medio físico (cobre, fibra óptica) o inalámbrico (radiofrecuencia, microondas) y protocolos en común para intercambiar bits de forma recíproca.
+- **Red de Computadoras vs. Sistema Distribuido:** En una *red*, el usuario **sabe** que existen múltiples máquinas (se conecta explícitamente vía \`ssh\`, IP, etc.). En un *sistema distribuido*, una capa de software llamada **middleware** oculta las máquinas individuales y presenta todo como un único sistema unificado.
+
+---
+
+## 2. Objetivos de las Redes
+
+1. **Compartición de recursos:** Poner programas, bases de datos y hardware costoso (impresoras, arreglos de discos) a disposición de cualquier usuario autorizado sin importar su ubicación física.
+2. **Alta fiabilidad (tolerancia a fallos):** Ante la caída de un servidor o enlace, las cargas pueden pasar a réplicas operativas, evitando puntos únicos de falla.
+3. **Ahorro económico:** Conectar múltiples PCs o servidores estándar ofrece una relación costo/rendimiento muy superior a un gran *mainframe* central.
+4. **Medio de comunicación interpersonal:** Correo electrónico, mensajería, videollamadas y trabajo colaborativo a distancia.
+
+---
+
+## 3. Historia y Evolución de las Redes
+
+- **1957 — ARPA:** Tras el lanzamiento del Sputnik, EE. UU. crea la agencia ARPA para impulsar investigación en defensa y telecomunicaciones.
+- **1961 — Conmutación de paquetes:** Leonard Kleinrock (MIT) publica la teoría matemática para dividir los datos en pequeños bloques (**paquetes**), superando la ineficiencia de la conmutación de circuitos telefónicos.
+- **1965 — Primer enlace:** Lawrence Roberts y Thomas Merrill conectan las computadoras TX-2 (Massachusetts) y Q-32 (California) por línea telefónica a **1.200 bps (1,2 kbps)**.
+- **1969 — ARPANET:** Entra en operación la primera red de conmutación de paquetes con **4 nodos**: UCLA, SRI, UCSB y Universidad de Utah.
+- **1970 — ALOHANET:** Primera red inalámbrica de paquetes por radio (Universidad de Hawái), base de Ethernet y Wi-Fi.
+- **1972 — Correo electrónico:** Ray Tomlinson programa el primer e-mail en red e introduce la \`@\`.
+- **1973 — Ethernet y conexión internacional:** Robert Metcalfe y David Boggs diseñan Ethernet (cable compartido y detección de colisiones CSMA/CD). ARPANET se conecta con Londres y Noruega.
+- **1974 — TCP/IP:** Vint Cerf y Robert Kahn publican la especificación de TCP para interconectar redes heterogéneas.
+- **1982–1983 — Nacimiento de Internet ("Flag Day"):** En 1982 se adopta formalmente el término *Internet* y el **1 de enero de 1983** ARPANET migra obligatoriamente de NCP a **TCP/IP**.
+- **1984 — DNS:** Paul Mockapetris diseña el Sistema de Nombres de Dominio (RFC 882/883).
+- **1989–1993 — La Web (WWW) y Mosaic:** Tim Berners-Lee crea la World Wide Web en el CERN (HTTP, HTML, URL) y en 1993 Marc Andreessen lanza **Mosaic**, el primer navegador gráfico masivo.
+- **2000–Actualidad:** Banda ancha, despliegue de **IPv6**, redes móviles 4G/5G, Cloud Computing e IoT.
+
+---
+
+## 4. Modelo de Comunicación (Claude Shannon, 1948)
+
+Describe los componentes fundamentales del proceso de transmisión:
+
+1. **Fuente de información:** Genera el mensaje original (datos, voz, video).
+2. **Transmisor (Codificador):** Convierte el mensaje en una señal electromagnética apta para viajar por el medio.
+3. **Canal de transmisión:** Medio físico (cobre, fibra óptica, aire/vacío) que transporta la señal.
+4. **Fuente de ruido:** Perturbaciones inevitables (ruido térmico, interferencias, atenuación) que deforman la señal.
+5. **Receptor (Decodificador):** Captura la señal distorsionada, la filtra y reconstruye el mensaje original.
+6. **Destino:** Usuario o dispositivo final al que va dirigido el mensaje.
+
+---
+
+## 5. Modelos para la Comunicación
+
+Mientras el *modelo de comunicación* describe el fenómeno físico/lógico de transmitir una señal, los **modelos para la comunicación** definen cómo se organizan las reglas entre computadoras:
+
+- **Según el rol de los equipos:**
+  - **Cliente–Servidor:** El cliente envía una solicitud y el servidor responde con el recurso.
+  - **Peer-to-Peer (P2P):** Todos los nodos tienen jerarquía equivalente y actúan como clientes y servidores a la vez.
+- **Según la arquitectura en capas:**
+  - **Modelo OSI (7 capas):** Marco teórico de referencia (Física, Enlace, Red, Transporte, Sesión, Presentación, Aplicación).
+  - **Modelo TCP/IP (4 o 5 capas):** Modelo práctico sobre el que funciona Internet (Acceso a la Red, Internet, Transporte, Aplicación).
+
+---
+
+## 6. Teoría de la Información: Teoremas de Nyquist y Shannon
+
+- **Teorema de Nyquist (canal ideal sin ruido):**
+  Para un canal de ancho de banda \`B\` (en Hz) y \`M\` niveles discretos de señalización:
+  \`\`\`
+  C = 2 · B · log₂(M)   [bps]
+  \`\`\`
+- **Teorema de Shannon–Hartley (canal real con ruido):**
+  En presencia de ruido, con relación señal/ruido lineal \`S/N\`:
+  \`\`\`
+  C = B · log₂(1 + S/N)   [bps]
+  \`\`\`
+- **Conversión de dB a lineal:**
+  \`\`\`
+  SNR_dB = 10 · log₁₀(S/N)   ⟹   S/N = 10^(SNR_dB / 10)
+  \`\`\`
+
+### Ejercicios Resueltos de Práctica
+
+**Ejercicio 1 (Nyquist):** Canal ideal de \`B = 4 kHz\` (\`4.000 Hz\`).
+- Con \`M = 2\` niveles: \`C = 2 · 4.000 · log₂(2) = 8.000 · 1 = 8 kbps\`.
+- Con \`M = 8\` niveles: \`C = 2 · 4.000 · log₂(8) = 8.000 · 3 = 24 kbps\`.
+
+**Ejercicio 2 (Shannon):** Línea telefónica con \`B = 3.000 Hz\` y \`SNR = 30 dB\`.
+1. Pasar a lineal: \`S/N = 10^(30/10) = 1.000\`.
+2. Aplicar Shannon: \`C = 3.000 · log₂(1 + 1.000) ≈ 3.000 · 9,9672 ≈ 29,9 kbps\`.
+
+**Ejercicio 3 (Combinado Shannon + Nyquist):** Canal de \`B = 1 MHz\` (\`10⁶ Hz\`) y \`SNR = 20 dB\`.
+1. Límite de Shannon: \`S/N = 10^(20/10) = 100\`, entonces \`C = 10⁶ · log₂(101) ≈ 6,66 Mbps\`.
+2. Niveles \`M\` por Nyquist sin superar Shannon: \`2 · 10⁶ · log₂(M) ≤ 6,66 · 10⁶\` → \`log₂(M) ≤ 3,33\` → \`M ≤ 10,05\`.
+   Usando una potencia de 2, el máximo válido es **\`M = 8\` niveles** (\`C = 6 Mbps ≤ 6,66 Mbps\`).
+
+**Ejercicio 4 (Despejar SNR):** Para transmitir \`C = 10 Mbps\` en \`B = 2 MHz\`:
+1. \`10·10⁶ = 2·10⁶ · log₂(1 + S/N)\` → \`5 = log₂(1 + S/N)\` → \`1 + S/N = 32\` → \`S/N = 31\`.
+2. En dB: \`SNR_dB = 10 · log₁₀(31) ≈ 14,91 dB\`.`
+  },
+  {
+    id: "unidad-2-redes",
+    title: "Unidad 2: Redes de Computadoras, Topologías, Medios y Conmutación",
+    date: "16 dic 2026",
+    markdown: `# Unidad 2: Redes de Computadoras
+
+## 1. Clasificación según Cobertura Geográfica
+
+| Tipo | Nombre completo | Alcance típico | Características y ejemplos |
+| :--- | :--- | :--- | :--- |
+| **DAN** | *Desk Area Network* | < 1–2 m | Periféricos conectados directo a la PC (USB, Thunderbolt, Bluetooth). |
+| **PAN** | *Personal Area Network* | 1–10 m | Dispositivos personales cercanos (Bluetooth, Zigbee, NFC). |
+| **LAN** | *Local Area Network* | 10 m a 1 km | Oficina, casa o edificio. Administración privada, alta velocidad (100 Mbps–10 Gbps) y muy baja tasa de error (Ethernet, Wi-Fi). |
+| **CAN** *(CAM)* | *Campus Area Network* | 1 km a 5 km | Interconecta varias LANs dentro de un predio acotado (universidad, fábrica) mediante fibra óptica propia. |
+| **MAN** | *Metropolitan Area Network* | 5 km a 50 km | Cubre una ciudad (redes CATV/DOCSIS, Metro-Ethernet). |
+| **WAN** | *Wide Area Network* | > 50 km (global) | Conecta LANs y MANs distantes mediante una **subred de comunicación** (enlaces de operadoras + routers *store-and-forward*). |
+
+---
+
+## 2. Topologías de Red: Físicas y Lógicas
+
+- **Topología Física:** Disposición geométrica real de cables, nodos y equipos de interconexión.
+- **Topología Lógica:** Forma en que viajan las señales y acceden las estaciones al medio. *(Ejemplo: una estrella física con Hub tiene topología lógica de bus compartido).*
+
+### Catálogo de Topologías Físicas
+1. **Bus:** Todos los nodos comparten un único cable troncal con **terminadores de 50 Ω** en los extremos. Barata, pero un corte en el troncal tira toda la red. *(Lógica: broadcast).*
+2. **Anillo (*Ring*) y Doble Anillo (FDDI):** Circuito cerrado unidireccional con paso de testigo (*Token Ring*) para evitar colisiones. En FDDI el segundo anillo actúa como respaldo ante cortes.
+3. **Estrella:** Enlaces dedicados hacia un dispositivo central:
+   - Con **Hub** (Capa 1): topología lógica de bus compartido (colisiones).
+   - Con **Switch** (Capa 2): topología lógica punto a punto dedicada (sin colisiones en *full-duplex*).
+   - Si cae un cable individual solo afecta a ese host; el punto único de fallo es el nodo central.
+4. **Jerárquica / Árbol (Estrella extendida):** Estructura escalonada en capas de **Núcleo (*Core*) → Distribución → Acceso**.
+5. **Malla (*Mesh*):**
+   - **Completa:** Cada nodo se conecta con todos los demás: \`E = N · (N - 1) / 2\` enlaces. Máxima redundancia, costo muy alto (solo núcleos WAN/Data Centers).
+   - **Parcial:** Enlaces redundantes solo entre los nodos críticos.
+6. **Irregular:** Sin patrón geométrico fijo; responde a la geografía, tráfico y costos reales (típica de grandes WANs e Internet).
+
+---
+
+## 3. Medios de Transmisión
+
+### A. Medios Guiados
+- **Par Trenzado (Cobre):** Pares de hilos trenzados en hélice para cancelar interferencia electromagnética (EMI) y reducir diafonía (*crosstalk*).
+  - Blindajes: **U/UTP** (sin blindaje), **F/UTP** (pantalla global), **S/FTP** (blindaje por par + malla global).
+  - Categorías habituales: Cat 5e (1 Gbps), Cat 6 (1 Gbps a 100 m / 10 Gbps ≤ 55 m), Cat 6A (10 Gbps a 100 m).
+- **Cable Coaxial:** Conductor central, dieléctrico, malla metálica y cubierta.
+  - **50 Ω (Banda base):** Pulsos digitales puros (Ethernet antiguo 10Base5/10Base2).
+  - **75 Ω (Banda ancha):** Señal analógica modulada (TV por cable / DOCSIS).
+- **Fibra Óptica:** Guía pulsos de luz en un núcleo de sílice mediante **reflexión interna total** (\`n₁ > n₂\`).
+  - **Monomodo (SMF):** Núcleo fino (8–10 μm), usa láser, sin dispersión modal, alcanza decenas de km (troncales WAN y entre edificios).
+  - **Multimodo (MMF):** Núcleo más ancho (50 o 62,5 μm), usa LED/VCSEL, sufre dispersión modal, alcance de cientos de metros (LAN/Data Center).
+  - *Ventajas:* Gran ancho de banda, bajísima atenuación, inmunidad total a EMI y **aislamiento galvánico**.
+
+### B. Medios No Guiados
+- **Radiofrecuencia omnidireccional:** Wi-Fi, Bluetooth. Atraviesa obstáculos, más sensible a interferencias.
+- **Microondas terrestres:** Enlaces direccionales (1–300 GHz) con antenas parabólicas. Requieren **línea de vista (LOS)** (~50–80 km entre torres por curvatura terrestre) y sufren *rain fade* a > 10 GHz.
+- **Satelital:** Repetidores espaciales (*transpondedores*) en órbitas **GEO** (35.786 km, cobertura fija, alta latencia ~250 ms), **MEO** y **LEO** (< 2.000 km, baja latencia).
+- **Infrarrojo:** Corto alcance, direccional, no atraviesa paredes.
+
+---
+
+## 4. Técnicas de Conmutación
+
+| Técnica | Funcionamiento | Ventajas / Desventajas |
+| :--- | :--- | :--- |
+| **Conmutación de circuitos** | Reserva un camino físico/lógico dedicado de extremo a extremo antes de transmitir (ej. telefonía PSTN). | Retardo constante y ancho de banda garantizado; desperdicia capacidad en silencios. |
+| **Conmutación de paquetes** | Divide los datos en paquetes con cabecera. Los routers aplican **store-and-forward** compartiendo enlaces. | Aprovechamiento estadístico del canal y tolerancia a fallos; retardo variable (*jitter*). |
+| **Frame Relay** | Circuitos virtuales en Capa 2 con **tramas de longitud variable**. Elimina control de errores/flujo nodo a nodo. | Mucho más veloz y con menor latencia que X.25; descarta tramas corruptas y delega recuperación a los extremos. |
+| **ATM** | Conmutación rápida orientada a conexión con **celdas fijas de 53 bytes** (5 B cabecera + 48 B datos). | Diseñado para QoS (voz, video y datos juntos) con conmutación por hardware y retardo predecible. |`
+  },
+  {
+    id: "unidad-3-comunicaciones",
+    title: "Unidad 3: Comunicaciones, Modelos de Capas, Sockets y Dispositivos",
+    date: "16 dic 2026",
+    markdown: `# Unidad 3: Comunicaciones
+
+## 1. Tipos de Comunicaciones
+
+### Según el sentido del flujo
+- **Simplex:** Unidireccional (radio FM, TV).
+- **Half-Duplex:** Bidireccional, de a uno por vez (*walkie-talkie*, Ethernet con hub).
+- **Full-Duplex:** Bidireccional simultáneo (llamada telefónica, Ethernet con switch).
+
+### Según los participantes
+- **Punto-a-Punto (*Unicast*):** 1 emisor → 1 receptor específico.
+- **Comunicaciones Grupales:**
+  - **Broadcast (1 a todos):** Llega a todos los nodos de la subred local (ej. ARP).
+  - **Multicast (1 a muchos):** Se replica únicamente hacia un grupo suscrito (ej. IPTV, OSPF).
+  - **Anycast (1 al más cercano):** Varios servidores comparten IP y la red entrega al más próximo (ej. DNS raíz, CDNs).
+
+---
+
+## 2. Transmisión en Arquitectura en Niveles y Protocolos
+
+- **Protocolo de Comunicación:** Conjunto de reglas que define **sintaxis** (formato/estructura), **semántica** (significado y acciones) y **temporización** (cuándo y a qué velocidad transmitir).
+- **Arquitectura en Capas:** Divide el problema de red en niveles modulares que ofrecen servicios mediante **interfaces**, **SAPs** (Puntos de Acceso al Servicio) y **primitivas** (*solicitud, indicación, respuesta, confirmación*).
+- **Comunicación Horizontal vs. Vertical:** La capa \`N\` dialoga lógicamente con su par \`N\` en el destino, pero los datos descienden físicamente por todas las capas del emisor y suben en el receptor.
+- **Encapsulamiento y PDUs:** Al bajar, cada capa agrega su cabecera (**PCI**) a los datos superiores (**SDU**):
+  - Aplicación: **Mensaje / Datos**
+  - Transporte: **Segmento** (TCP) / **Datagrama** (UDP)
+  - Red: **Paquete / Datagrama IP**
+  - Enlace: **Trama** (agrega cabecera y cola)
+  - Física: **Bits**
+
+---
+
+## 3. Modelos Estándar: ISO/OSI vs. TCP/IP
+
+| Capa TCP/IP | Equivalente OSI | Función principal |
+| :--- | :--- | :--- |
+| **Aplicación** | Aplicación (7), Presentación (6), Sesión (5) | Servicios de usuario (HTTP, DNS, SMTP, SSH), formato de datos, cifrado y control de diálogo. |
+| **Transporte** | Transporte (4) | Comunicación proceso-a-proceso (puertos), segmentación, confiabilidad (**TCP**) o velocidad sin conexión (**UDP**). |
+| **Internet** | Red (3) | Direccionamiento lógico (**IP**) y enrutamiento de paquetes entre redes distintas. |
+| **Acceso a la Red** | Enlace de Datos (2) + Física (1) | Tramas, direcciones **MAC**, acceso al medio (Ethernet, Wi-Fi) y transmisión de bits/señales. |
+
+---
+
+## 4. ¿Dónde entran los Sockets?
+
+Los **sockets** se ubican exactamente en la **interfaz entre la Capa de Aplicación y la Capa de Transporte**.
+
+- No son una capa ni un protocolo que viaje por el cable: son la **API del sistema operativo** que conecta a una aplicación con TCP o UDP.
+- **Materializan las primitivas:** Llamadas como \`socket()\`, \`bind()\`, \`listen()\`, \`accept()\`, \`connect()\`, \`send()\`, \`recv()\` y \`close()\`.
+- **Representan el TSAP:** Se identifican con el par **\`(Dirección IP, Puerto)\`**, permitiendo multiplexar y demultiplexar múltiples aplicaciones en un mismo host.
+- **Tipos:** \`SOCK_STREAM\` (usa **TCP**, flujo confiable orientado a conexión) y \`SOCK_DGRAM\` (usa **UDP**, datagramas sin conexión).
+
+---
+
+## 5. Dispositivos de Interconexión
+
+| Dispositivo | Capa OSI | Qué analiza | Función y efecto en dominios |
+| :--- | :--- | :--- | :--- |
+| **Repetidor / Hub** | Capa 1 (Física) | Bits / Señales | Regeneran señales y reenvían todo a todos los puertos. **1 dominio de colisión y 1 de broadcast**. |
+| **Bridge / Switch** | Capa 2 (Enlace) | Tramas / **MAC** | Filtran/conmutan hacia el puerto destino. **Separan dominios de colisión** (1 por puerto en switch), pero mantienen **1 dominio de broadcast** (salvo VLANs). |
+| **Router** | Capa 3 (Red) | Paquetes / **IP** | Enruta entre redes distintas. **Separa dominios de colisión y dominios de broadcast**. |
+| **Gateway** | Capa 7 (Aplicación) | Datos de app | Traduce protocolos/arquitecturas incompatibles entre sistemas distintos. |`
+  },
+  {
+    id: "unidad-4-internet",
+    title: "Unidad 4: Internet, Direccionamiento IP, DNS y Aplicaciones",
+    date: "16 dic 2026",
+    markdown: `# Unidad 4: Internet
+
+## 1. Definición, Motivaciones, Servicio Universal e Internetworking
+
+- **Internet:** "Red de redes" pública y global que interconecta millones de redes autónomas bajo la familia de protocolos **TCP/IP**.
+- **Motivaciones:** Conectar redes heterogéneas, lograr **tolerancia a fallos** ante caídas de enlaces/nodos y compartir recursos e información a escala global.
+- **Servicio Universal:** Principio por el cual cualquier host conectado a Internet puede comunicarse con cualquier otro de forma uniforme, sin importar el hardware o medio físico subyacente.
+- **Internetworking:** Técnica para unir redes físicamente distintas (Ethernet, Wi-Fi, fibra WAN) mediante **routers** y un protocolo común (**IP**) que oculta las diferencias de las capas inferiores.
+
+---
+
+## 2. Direccionamiento de Internet (IPv4 e IPv6)
+
+### Estructura y tipos en IPv4 (32 bits)
+- **Jerarquía:** Toda dirección IP se divide mediante su máscara en **Porción de Red (Prefijo)** + **Porción de Host**.
+- **Públicas vs. Privadas (RFC 1918):** Las públicas son únicas y enrutables globalmente. Las privadas (\`10.0.0.0/8\`, \`172.16.0.0/12\`, \`192.168.0.0/16\`) son internas y salen a Internet mediante **NAT**.
+- **Direcciones especiales:**
+  - \`127.0.0.1\` (*Loopback*): Apunta al propio equipo.
+  - \`0.0.0.0\`: Dirección no especificada / ruta por defecto.
+  - \`255.255.255.255\`: Broadcast limitado en la red local.
+  - \`169.254.0.0/16\`: APIPA (autoconfiguración ante fallo de DHCP).
+  - **Dirección de Red** (bits de host en \`0\`) y **Broadcast de subred** (bits de host en \`1\`): reservadas, no se asignan a hosts.
+
+### Con Clase (Classful) vs. Sin Clases (CIDR) y Subnetting
+- **Con clase (histórico):** Rangos rígidos (**Clase A** \`/8\`, **Clase B** \`/16\`, **Clase C** \`/24\`, **Clase D** multicast, **Clase E** experimental). Desperdiciaba enormes bloques de IPs.
+- **Sin clases (CIDR):** Elimina las clases fijas usando prefijos \`/n\` de longitud arbitraria (ej. \`192.168.10.0/26\`), optimizando el uso de IPs y permitiendo resumir rutas.
+- **Subnetting:** Consiste en **tomar bits prestados de la porción de host** para dividir una red grande en subredes más pequeñas (máscara fija **FLSM** o variable **VLSM**). Mejora seguridad, orden y reduce el tráfico broadcast.
+
+### Direccionamiento IPv6 (128 bits)
+- Creado por el agotamiento de IPv4 (~4.300 millones de IPs).
+- **128 bits** escritos en 8 grupos hexadecimales separados por \`:\` (ej. \`2001:db8::1\`).
+- Cabecera simplificada para mayor velocidad en routers, sin NAT, sin broadcast (usa **multicast** y **anycast**), autoconfiguración **SLAAC** e **IPsec** integrado.
+
+---
+
+## 3. Modelo Cliente/Servidor y DNS
+
+- **Modelo Cliente/Servidor:** Un **servidor** siempre activo espera peticiones en una IP y puerto conocidos; un **cliente** inicia la comunicación solicitando un servicio.
+- **Nombres y Dominios:** Jerarquía legible leída de derecha a izquierda (ej. \`campus.unsl.edu.ar\`: TLD \`.ar\`, segundo nivel \`.edu\`, dominio \`unsl\`, host \`campus\`).
+- **DNS (*Domain Name System*):** Base de datos distribuida y jerárquica (Servidores Raíz → TLD → Autoritativos) que traduce nombres a IPs (registros \`A\`, \`AAAA\`, \`MX\`, \`CNAME\`).
+  - La resolución combina consultas **recursivas** (cliente → resolver local) e **iterativas** (resolver → jerarquía DNS).
+
+---
+
+## 4. Aplicaciones de Red, NOS y Modelo de la Web
+
+- **Aplicaciones específicas:**
+  - **Correo Electrónico:** **SMTP** (envío) e **IMAP / POP3** (lectura/descarga).
+  - **Web:** **Servidores Web** (Apache, Nginx) responden peticiones **HTTP/HTTPS**; los **Navegadores** solicitan y renderizan HTML/CSS/JS.
+  - **Transferencia de archivos:** **FTP / SFTP**.
+  - **Acceso remoto:** **SSH** (cifrado, reemplazó al inseguro **Telnet**).
+- **Sistemas Operativos de Red (NOS):** Sistemas diseñados para administrar usuarios, permisos y recursos compartidos en red (Windows Server, Linux Server, o NOS de equipos de red como Cisco IOS).
+- **Modelo Computacional de la Web y Computación Orientada a Red:**
+  - La Web opera bajo petición–respuesta **sin estado (*stateless*)** sobre HTTP con recursos identificados por **URL**.
+  - La **Computación Orientada a Red** traslada el procesamiento y almacenamiento desde la PC aislada hacia servicios distribuidos en la red: **Cloud Computing** (IaaS, PaaS, SaaS), **microservicios** y **APIs**.`
+  },
+  {
+    id: "unidad-5-routing",
+    title: "Unidad 5: Routing, Algoritmos, Sistemas Autónomos y Protocolos",
+    date: "16 dic 2026",
+    markdown: `# Unidad 5: Routing
+
+## 1. Características, Funcionalidades y Estrategias
+
+Dentro de un router coexisten dos funciones clave:
+- **Enrutamiento (*Routing* — plano de control):** Construir y actualizar la tabla de enrutamiento eligiendo los mejores caminos.
+- **Reenvío (*Forwarding* — plano de datos):** Recibir un paquete, buscar su IP destino en la tabla aplicando la regla del **Prefijo Más Largo (*Longest Prefix Match*)** y sacarlo por la interfaz correspondiente.
+
+### Estrategias de Enrutamiento
+- **Estático (no adaptativo):** Rutas cargadas manualmente por el administrador. Sin overhead de CPU/red y predecible, pero no se adapta a fallas y no escala.
+- **Dinámico (adaptativo):** Los routers intercambian información mediante protocolos y recalculan rutas automáticamente ante cambios o caídas.
+
+---
+
+## 2. Algoritmos de Enrutamiento, Métricas y Jerarquía
+
+### Algoritmos principales
+1. **Vector Distancia (Bellman-Ford):** Cada router conoce la distancia a sus vecinos directos y envía su tabla completa periódicamente **solo a sus vecinos**. Sufre convergencia lenta y bucles (**cuenta al infinito**), mitigados con *Split Horizon* y *Route Poisoning*.
+2. **Estado de Enlace (Dijkstra / SPF):** Cada router inunda (*flooding*) el estado de sus enlaces (LSA) a toda la red/área. Todos arman el mismo mapa completo (LSDB) y ejecutan **Dijkstra** para hallar los caminos más cortos. Convergencia rápida y sin bucles.
+
+### Métricas y Enrutamiento Jerárquico
+- **Métricas:** Criterios numéricos para elegir la mejor ruta: **saltos (*hop count*)**, **ancho de banda**, **retardo (*delay*)**, **carga**, **confiabilidad** y **costo**.
+- **Enrutamiento jerárquico:** Divide redes grandes en regiones, áreas o Sistemas Autónomos para evitar tablas gigantescas y aislar el impacto de cambios locales.
+
+---
+
+## 3. Sistemas Autónomos (AS)
+
+Un **Sistema Autónomo (AS)** es un conjunto de redes IP y routers bajo una **única administración técnica y política de enrutamiento común** (ej. un ISP o una universidad), identificado por un número único (**ASN**).
+- **IGP (*Interior Gateway Protocol*):** Enrutamiento **dentro** de un mismo AS.
+- **EGP (*Exterior Gateway Protocol*):** Enrutamiento **entre** distintos AS.
+
+---
+
+## 4. Protocolos de Enrutamiento Interno (IGP)
+
+| Protocolo | Tipo / Algoritmo | Métrica | Características |
+| :--- | :--- | :--- | :--- |
+| **RIP** | Vector Distancia (Bellman-Ford) | **Saltos** (máx. 15; 16 = inalcanzable) | Envía tablas cada 30 s. Simple, convergencia lenta, solo para redes chicas (RIPv2 soporta CIDR/VLSM). |
+| **OSPF** | Estado de Enlace (Dijkstra / SPF) | **Costo** (basado en ancho de banda) | Estándar abierto empresarial/ISP. Convergencia rápida, soporta CIDR/VLSM y **jerarquía de áreas** conectadas al **Área 0 (Backbone)**. |
+| **EIGRP** | Híbrido / Vector Distancia avanzado (**DUAL**) | **Métrica compuesta** (ancho de banda + retardo; opcional carga/confiabilidad) | Creado por Cisco (RFC 7868). Convergencia casi instantánea con rutas de respaldo libres de bucles (*Feasible Successors*). |
+
+---
+
+## 5. Protocolo de Enrutamiento de Frontera: BGP
+
+- **BGP-4 (*Border Gateway Protocol*):** Es el único protocolo EGP que interconecta los Sistemas Autónomos en Internet. Opera sobre **TCP (puerto 179)**.
+- **Algoritmo (*Path Vector*):** Cada ruta transporta la lista completa de ASN atravesados (\`AS_PATH\`). Si un router detecta su propio ASN en la lista, descarta el anuncio para evitar bucles entre AS.
+- **Enrutamiento por políticas:** A diferencia de los IGP (que buscan el menor costo técnico), BGP decide rutas según **acuerdos comerciales y políticas** (*peering*, *transit*) usando atributos como \`AS_PATH\`, \`LOCAL_PREF\` y \`MED\`.`
+  },
+  {
+    id: "unidad-6-seguridad",
+    title: "Unidad 6: Seguridad en Redes, Criptografía y Protocolos Seguros",
+    date: "16 dic 2026",
+    markdown: `# Unidad 6: Seguridad en Redes
+
+## 1. Importancia, Pilares y Riesgos
+
+- **Por qué importa:** Las redes tempranas asumían confianza entre nodos. Hoy protegen operaciones críticas financieras, gubernamentales y personales.
+- **Tríada CIA + No Repudio:**
+  1. **Confidencialidad:** Solo los autorizados leen los datos.
+  2. **Integridad:** Los datos no se alteran ni falsifican en tránsito.
+  3. **Disponibilidad:** El servicio está accesible cuando se lo necesita.
+  4. **Autenticidad / No repudio:** El emisor es quien dice ser y no puede negar haber enviado el mensaje.
+
+---
+
+## 2. Tipos de Ataques
+
+- **Ataques Pasivos** *(observan sin alterar; difíciles de detectar, se previenen con cifrado)*:
+  - **Sniffing / Intercepción:** Capturar tráfico en tránsito para leer datos sin cifrar.
+  - **Análisis de tráfico:** Observar patrones de quién se comunica con quién, cuándo y cuánto.
+- **Ataques Activos** *(alteran datos, suplantan identidades o tiran servicios)*:
+  - **Suplantación (*Spoofing*):** Hacerse pasar por otra IP, MAC o usuario.
+  - **Modificación y Repetición (*Replay*):** Alterar paquetes o reenviar capturas válidas.
+  - **Hombre en el Medio (*MitM*):** Interceptar y manipular la comunicación entre dos partes en secreto.
+  - **Denegación de Servicio (DoS / DDoS):** Saturar un servicio o enlace para dejarlo inaccesible.
+
+---
+
+## 3. Mecanismos de Defensa: Proxy, Firewall y DMZ
+
+- **Firewall (Cortafuegos):** Filtra tráfico según reglas de seguridad:
+  - *Stateless (sin estado):* Evalúa cada paquete aislado por IP/puerto/protocolo (ACLs).
+  - *Stateful (con estado):* Sigue la tabla de sesiones activas y valida respuestas legítimas.
+  - *Proxy / Pasarela de Aplicación (Capa 7):* Se interpone entre cliente y servidor, inspecciona contenido real (HTTP, etc.), oculta la IP interna y permite cacheo/filtrado fino.
+- **DMZ (Zona Desmilitarizada):** Subred intermedia aislada donde se alojan servidores públicos (web, correo) sin dar acceso directo a la red interna (LAN).
+- **Otros mecanismos:** **IDS/IPS** (detección/prevención de intrusiones) y **VPN** (túneles cifrados).
+
+---
+
+## 4. Principios de la Criptografía
+
+- **Criptografía Simétrica (Clave Secreta):** Misma clave para cifrar y descifrar (ej. **AES**, ChaCha20). Muy rápida para grandes volúmenes; su desafío es distribuir la clave de forma segura.
+- **Criptografía Asimétrica (Clave Pública y Privada):** Par de claves vinculadas (ej. **RSA**, ECC). Lo cifrado con la pública solo se descifra con la privada. Más lenta; se combina con simétrica en **esquemas híbridos** (TLS).
+
+### Ejemplo Numérico de RSA
+1. Primos secretos: \`p = 3\`, \`q = 11\` → \`n = 33\` y \`φ(n) = (3 - 1)(11 - 1) = 20\`.
+2. Exponente público coprimo con 20: \`e = 3\`.
+3. Exponente privado \`d\` tal que \`3 · d ≡ 1 (mod 20)\` → \`d = 7\` (\`3 · 7 = 21 = 1·20 + 1\`).
+4. **Clave Pública:** \`(3, 33)\` | **Clave Privada:** \`(7, 33)\`.
+5. Cifrar \`m = 2\`: \`c = 2³ mod 33 = 8\`.
+6. Descifrar \`c = 8\`: \`m = 8⁷ mod 33 = 2.097.152 mod 33 = 2\`.
+
+---
+
+## 5. Integridad, Autenticación, PKI y Control de Acceso
+
+- **Integridad:** **Funciones Hash** (ej. **SHA-256**) generan una huella única irreversible. **HMAC** combina hash + clave secreta compartida.
+- **Autenticación y No Repudio:** **Firma Digital** (el emisor firma el hash del mensaje con su **clave privada**; cualquiera lo verifica con su **clave pública**).
+- **Distribución de Claves y Certificados:**
+  - **Diffie–Hellman (DH / ECDHE):** Permite acordar una clave simétrica secreta sobre un canal público.
+  - **Certificados X.509 y PKI:** Una **Autoridad Certificante (CA)** confiable firma un certificado que vincula un dominio/entidad con su clave pública real.
+- **Control de Acceso (AAA):** **Autenticación** (quién sos), **Autorización** (qué podés hacer — RBAC, ACLs, mínimo privilegio) y **Auditoría** (logs).
+
+---
+
+## 6. TLS / HTTPS Handshake (Resumen Integrador)
+
+1. **Client Hello:** Cliente envía versiones TLS, *Cipher Suites* y aleatorio \`R_c\`.
+2. **Server Hello:** Servidor responde con su elección, aleatorio \`R_s\`, **Certificado X.509** y parámetros ECDHE.
+3. **Verificación y Acuerdo:** El cliente valida el certificado contra la **CA** y ambos derivan una clave simétrica efímera mediante **ECDHE** (*Perfect Forward Secrecy*).
+4. **Tráfico Cifrado:** Envían \`Finished\` y todo HTTP viaja cifrado con **AES-GCM** (confidencialidad + integridad) sobre el puerto **443 TCP**.`
   }
 ];

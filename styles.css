@@ -51,12 +51,14 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: 1.7;
   color: var(--text);
   background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
 
 /* Top bar */
@@ -94,24 +96,32 @@ body {
 }
 
 .brand {
-  font-size: 1.125rem;
+  font-size: clamp(0.95rem, 3.8vw, 1.125rem);
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--text);
   text-decoration: none;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
 }
 
 .search-field {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  max-width: 240px;
+  min-width: 0;
 }
 
 .search-icon {
@@ -122,17 +132,18 @@ body {
 }
 
 .search-field input {
-  width: 240px;
-  height: 36px;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
   padding: 0 12px 0 34px;
   font-family: inherit;
-  font-size: var(--text-sm);
+  font-size: 1rem;
   color: var(--text);
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   outline: none;
-  transition: border-color 160ms var(--ease), width 200ms var(--ease);
+  transition: border-color 160ms var(--ease);
 }
 
 .search-field input:focus {
@@ -148,20 +159,29 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: var(--text);
   background-color: transparent;
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+  touch-action: manipulation;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 100ms var(--ease);
 }
 
-.menu-toggle:hover,
-.theme-toggle:hover {
-  background-color: var(--surface-subtle);
+.menu-toggle:active,
+.theme-toggle:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-toggle:hover,
+  .theme-toggle:hover {
+    background-color: var(--surface-subtle);
+  }
 }
 
 .menu-toggle {
@@ -196,7 +216,9 @@ body {
   position: sticky;
   top: calc(var(--topbar-h) + 28px);
   max-height: calc(100vh - var(--topbar-h) - 48px);
+  max-height: calc(100dvh - var(--topbar-h) - 48px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 12px;
 }
 
@@ -221,9 +243,11 @@ body {
 }
 
 .note-link {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 10px 12px;
   text-align: left;
   font-family: inherit;
   font-size: var(--text-sm);
@@ -233,6 +257,7 @@ body {
   border: none;
   border-radius: 6px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
 
@@ -248,13 +273,16 @@ body {
 }
 
 .outline-link {
-  display: block;
-  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 10px;
   font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text-muted);
   text-decoration: none;
   border-left: 2px solid transparent;
+  touch-action: manipulation;
   transition: color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
@@ -290,7 +318,8 @@ body {
 }
 
 .copy-md-btn {
-  padding: 7px 14px;
+  min-height: 44px;
+  padding: 8px 14px;
   font-family: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -299,7 +328,12 @@ body {
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+  touch-action: manipulation;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 100ms var(--ease);
+}
+
+.copy-md-btn:active {
+  transform: scale(0.98);
 }
 
 .copy-md-btn:hover {
@@ -310,6 +344,7 @@ body {
 /* Prose typography */
 .prose {
   max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .prose > h1 {
@@ -420,6 +455,7 @@ body {
 .table-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 20px 0;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -465,6 +501,10 @@ body {
 }
 
 .page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 10px 14px;
   font-family: inherit;
   font-size: var(--text-sm);
@@ -474,7 +514,12 @@ body {
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
-  transition: border-color 160ms var(--ease), color 160ms var(--ease);
+  touch-action: manipulation;
+  transition: border-color 160ms var(--ease), color 160ms var(--ease), transform 100ms var(--ease);
+}
+
+.page-btn:active {
+  transform: scale(0.98);
 }
 
 .page-btn:hover {
@@ -495,6 +540,13 @@ mark {
 }
 
 /* Responsive */
+@media (min-width: 961px) {
+  .search-field input {
+    height: 36px;
+    font-size: var(--text-sm);
+  }
+}
+
 @media (max-width: 960px) {
   .menu-toggle {
     display: inline-flex;
@@ -503,7 +555,7 @@ mark {
   .layout {
     grid-template-columns: 1fr;
     gap: 0;
-    padding: 16px 16px 56px;
+    padding: 16px 16px calc(56px + env(safe-area-inset-bottom));
   }
 
   .sidebar {
@@ -514,7 +566,7 @@ mark {
     z-index: 50;
     width: min(300px, 85vw);
     max-height: none;
-    padding: 20px;
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
     background-color: var(--surface);
     border-right: 1px solid var(--border);
     transform: translateX(-100%);
@@ -536,23 +588,51 @@ mark {
     padding: 24px 20px 36px;
   }
 
-  .search-field input {
-    width: 170px;
+  .search-field {
+    max-width: 200px;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
   .topbar-inner {
-    padding: 0 14px;
+    padding: 0 12px;
+    gap: 8px;
   }
 
-  .search-field input {
-    width: 135px;
+  .topbar-left {
+    gap: 8px;
+  }
+
+  .search-field {
+    max-width: none;
+  }
+
+  .layout {
+    padding: 12px 10px calc(48px + env(safe-area-inset-bottom));
+  }
+
+  .content {
+    padding: 18px 14px 28px;
+    border-radius: 10px;
   }
 
   .reading-toolbar {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+  }
+
+  .copy-md-btn {
+    width: 100%;
+  }
+
+  .note-pagination {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .page-btn {
+    width: 100%;
+    text-align: center;
   }
 }
 
