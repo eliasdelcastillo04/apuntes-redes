@@ -2579,10 +2579,7 @@ table:has(#packetFlowBody) thead th,
   #examProgress progress,
   #examProgress .progress-track { flex: 1 1 auto; }
 
-  #pduBreakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-  .pdu-field { grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr); align-items: baseline; column-gap: 12px; }
-  .pdu-field .pdu-field-note { grid-column: 2; }
+  #pduBreakdown { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 }
 
 @media (min-width: 640px) {
@@ -2614,7 +2611,7 @@ table:has(#packetFlowBody) thead th,
 
 @media (min-width: 760px) {
   #examCards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  #pduBreakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pduBreakdown { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   #theoryContent dl { grid-template-columns: minmax(140px, .42fr) minmax(0, 1fr); column-gap: 18px; }
   #theoryContent dd { margin-bottom: 10px; }
 }
