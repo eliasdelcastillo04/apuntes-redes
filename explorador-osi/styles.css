@@ -2701,6 +2701,7 @@ table:has(#packetFlowBody) thead th,
   #stepsSidebar [data-close-steps] { display: none; }
 
   /* Columna central: tabs + panel activo */
+  .stage,
   #viewSimulator > :not(#stepsSidebar):not(#stepDetailsPanel):not(#stepsBackdrop):not(:has(#packetFlowBody)) {
     grid-area: stage;
     min-width: 0;
