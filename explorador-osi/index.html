@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Explorador interactivo del Modelo OSI: cómo un Switch (Capa 2) y un Router (Capa 3) transportan datos entre un host origen y un host destino." />
+  <meta name="color-scheme" content="dark light" />
+  <title>OSI · Switch &amp; Router Explorer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#viewSimulator">Saltar al contenido principal</a>
+
+  <header id="topbar" class="topbar" role="banner">
+    <div class="topbar__left">
+      <button
+        type="button"
+        id="mobileStepsBtn"
+        class="btn btn--ghost mobile-steps-btn"
+        aria-label="Abrir panel de pasos"
+        aria-controls="stepsSidebar"
+        aria-expanded="false"
+      >
+        <span aria-hidden="true">☰</span>
+        <span>Pasos</span>
+      </button>
+
+      <div class="brand" aria-label="OSI · Switch &amp; Router Explorer">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span class="brand__text">OSI · Switch &amp; Router Explorer</span>
+      </div>
+    </div>
+
+    <div id="osiStrip" class="osi-strip" role="list" aria-label="Capas del Modelo OSI de la 7 a la 1">
+      <span class="osi-badge" role="listitem" data-layer="7" style="--layer-color:#a855f7" title="Capa 7 · Aplicación (Datos)">7<span class="osi-badge__name">Aplicación</span></span>
+      <span class="osi-badge" role="listitem" data-layer="6" style="--layer-color:#c084fc" title="Capa 6 · Presentación (Datos)">6<span class="osi-badge__name">Presentación</span></span>
+      <span class="osi-badge" role="listitem" data-layer="5" style="--layer-color:#818cf8" title="Capa 5 · Sesión (Datos)">5<span class="osi-badge__name">Sesión</span></span>
+      <span class="osi-badge" role="listitem" data-layer="4" style="--layer-color:#10b981" title="Capa 4 · Transporte (Segmento)">4<span class="osi-badge__name">Transporte</span></span>
+      <span class="osi-badge" role="listitem" data-layer="3" style="--layer-color:#3b82f6" title="Capa 3 · Red (Paquete)">3<span class="osi-badge__name">Red</span></span>
+      <span class="osi-badge" role="listitem" data-layer="2" style="--layer-color:#f59e0b" title="Capa 2 · Enlace de Datos (Trama)">2<span class="osi-badge__name">Enlace</span></span>
+      <span class="osi-badge" role="listitem" data-layer="1" style="--layer-color:#ef4444" title="Capa 1 · Física (Bits)">1<span class="osi-badge__name">Física</span></span>
+    </div>
+
+    <nav id="viewTabs" class="view-tabs" role="tablist" aria-label="Vistas de la aplicación">
+      <button
+        type="button"
+        class="view-tab is-active"
+        data-view="simulator"
+        role="tab"
+        aria-selected="true"
+        aria-controls="viewSimulator"
+      >Simulador</button>
+      <button
+        type="button"
+        class="view-tab"
+        data-view="theory"
+        role="tab"
+        aria-selected="false"
+        aria-controls="viewTheory"
+        tabindex="-1"
+      >Teoría de Final</button>
+      <button
+        type="button"
+        class="view-tab"
+        data-view="exam"
+        role="tab"
+        aria-selected="false"
+        aria-controls="viewExam"
+        tabindex="-1"
+      >Autoevaluación</button>
+    </nav>
+
+    <div class="topbar__actions">
+      <a class="btn btn--ghost topbar__link" href="../index.html" aria-label="Volver a Apuntes">← Apuntes</a>
+      <button
+        type="button"
+        id="themeToggle"
+        class="btn btn--ghost theme-toggle"
+        aria-label="Cambiar a tema claro"
+        aria-pressed="false"
+        title="Cambiar tema claro/oscuro"
+      >
+        <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main" id="appMain">
+    <!-- ===================== VISTA 1: SIMULADOR ===================== -->
+    <section
+      id="viewSimulator"
+      class="view view--simulator"
+      role="tabpanel"
+      aria-label="Simulador interactivo de Switch y Router"
+    >
+      <div id="stepsBackdrop" class="steps-backdrop" aria-hidden="true"></div>
+
+      <div class="sim-grid">
+        <!-- Sidebar izquierda: pasos -->
+        <aside id="stepsSidebar" class="steps-sidebar" aria-label="Pasos de la comunicación">
+          <header class="panel-head">
+            <h2 class="panel-title">Recorrido L7 → L1 → L7</h2>
+            <span class="panel-hint">12 pasos</span>
+          </header>
+          <ol id="stepsList" class="steps-list"></ol>
+        </aside>
+
+        <!-- Centro: escenario -->
+        <section class="stage" aria-label="Escenario de simulación">
+          <div id="stageTabs" class="stage-tabs" role="tablist" aria-label="Vista del escenario">
+            <button
+              type="button"
+              class="stage-tab is-active"
+              data-stage="topology"
+              role="tab"
+              aria-selected="true"
+              aria-controls="topologyPanel"
+            >Topología</button>
+            <button
+              type="button"
+              class="stage-tab"
+              data-stage="pdu"
+              role="tab"
+              aria-selected="false"
+              aria-controls="pduPanel"
+              tabindex="-1"
+            >PDU / Encapsulamiento</button>
+          </div>
+
+          <div id="topologyPanel" class="stage-panel topology-panel" role="tabpanel" aria-label="Topología de red">
+            <div id="osiDiagramMount" class="diagram-mount">
+              <svg
+                id="osiDiagramSvg"
+                class="osi-diagram"
+                role="img"
+                aria-label="Diagrama del recorrido de datos entre Host Origen, Switch L2, Router L3 y Host Destino bajo el Modelo OSI"
+                xmlns="http://www.w3.org/2000/svg"
+              ></svg>
+            </div>
+          </div>
+
+          <div id="pduPanel" class="stage-panel pdu-panel" role="tabpanel" aria-label="Unidad de datos del protocolo y encapsulamiento" hidden>
+            <div id="pduBar" class="pdu-bar" aria-label="Barra proporcional de encapsulamiento de la PDU"></div>
+            <div id="pduBreakdown" class="pdu-breakdown" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- Sidebar derecha: detalle del paso -->
+        <aside id="stepDetailsPanel" class="step-details" aria-label="Detalle del paso actual">
+          <header class="step-details__head">
+            <span id="stepBadge" class="step-badge">Paso —</span>
+            <span id="stepCommType" class="step-comm">—</span>
+          </header>
+          <h2 id="stepTitle" class="step-title">Cargando escenario…</h2>
+          <p id="stepNarrative" class="step-narrative" aria-live="polite"></p>
+          <section class="step-state" aria-label="Estado del dispositivo en este paso">
+            <h3 class="step-state__heading">Estado del dispositivo</h3>
+            <div id="stepDeviceState" class="step-device-state"></div>
+          </section>
+        </aside>
+      </div>
+
+      <!-- Dock inferior: controles y tabla de flujo -->
+      <section class="player-dock" aria-label="Controles de reproducción y flujo de paquetes">
+        <div class="player-controls" role="group" aria-label="Controles de reproducción">
+          <button type="button" id="prevBtn" class="btn btn--ghost player-controls__icon" aria-label="Paso anterior">
+            <span aria-hidden="true">⏮</span>
+          </button>
+          <button type="button" id="playBtn" class="btn btn--primary" aria-label="Reproducir simulación" aria-pressed="false">
+            <span aria-hidden="true">▶</span>
+            <span class="play-btn__label">Reproducir</span>
+          </button>
+          <button type="button" id="nextBtn" class="btn btn--ghost player-controls__icon" aria-label="Paso siguiente">
+            <span aria-hidden="true">⏭</span>
+          </button>
+          <button type="button" id="resetBtn" class="btn btn--ghost" aria-label="Reiniciar simulación">
+            <span aria-hidden="true">↺</span>
+            <span>Reiniciar</span>
+          </button>
+          <button type="button" id="speedBtn" class="btn btn--ghost" aria-label="Velocidad de reproducción: 1×">1×</button>
+        </div>
+
+        <div class="flow-table-wrap">
+          <table class="flow-table">
+            <caption class="sr-only">Flujo de paquetes por etapa del recorrido</caption>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Etapa</th>
+                <th scope="col">MAC origen → destino</th>
+                <th scope="col">IP origen → destino</th>
+                <th scope="col">PDU</th>
+                <th scope="col">Info</th>
+                <th scope="col">Bytes</th>
+              </tr>
+            </thead>
+            <tbody id="packetFlowBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================== VISTA 2: TEORÍA ===================== -->
+    <section
+      id="viewTheory"
+      class="view view--theory"
+      role="tabpanel"
+      aria-label="Teoría para el examen final"
+      hidden
+    >
+      <div class="theory-layout">
+        <nav id="theoryNav" class="theory-nav" aria-label="Índice rápido de secciones de teoría"></nav>
+        <div id="theoryContent" class="theory-content" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===================== VISTA 3: AUTOEVALUACIÓN ===================== -->
+    <section
+      id="viewExam"
+      class="view view--exam"
+      role="tabpanel"
+      aria-label="Autoevaluación con preguntas orales de final"
+      hidden
+    >
+      <header class="exam-head">
+        <h2 class="exam-title">Autoevaluación oral de final</h2>
+        <p class="exam-lead">Respondé cada pregunta en voz alta y compará tu respuesta con la respuesta modelo y la rúbrica de corrección.</p>
+        <p id="examProgress" class="exam-progress" aria-live="polite">0 de 3 preguntas evaluadas</p>
+      </header>
+      <div id="examCards" class="exam-cards"></div>
+    </section>
+  </main>
+
+  <script src="data-sim.js"></script>
+  <script src="data-theory.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
