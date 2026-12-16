@@ -2846,5 +2846,28 @@ table:has(#packetFlowBody) thead th,
   border: 0;
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 999;
+  padding: 10px 16px;
+  background: var(--accent-bg, #2563eb);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0 0 8px 0;
+}
+
+.skip-link:focus {
+  left: 12px;
+  top: 8px;
+}
+
+.sim-grid,
+.theory-layout {
+  display: contents;
+}
+
 .text-wrap { overflow-wrap: anywhere; }
 .no-scroll-x { max-width: 100%; overflow-x: clip; }
