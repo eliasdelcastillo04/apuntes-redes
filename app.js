@@ -394,8 +394,26 @@
   });
 
   // Theme toggle
+  const layoutEl = document.getElementById("top");
+  const modeSwitch = document.getElementById("modeSwitch");
+  const explorerView = document.getElementById("explorerView");
+  const explorerFrame = document.getElementById("explorerFrame");
+
+  function syncExplorerTheme(theme) {
+    if (!explorerFrame || !explorerFrame.contentWindow) return;
+    const targetOrigin =
+      window.location.origin && window.location.origin !== "null"
+        ? window.location.origin
+        : "*";
+    explorerFrame.contentWindow.postMessage(
+      { type: "osi-set-theme", theme },
+      targetOrigin
+    );
+  }
+
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
+    syncExplorerTheme(theme);
     try {
       localStorage.setItem("redes-apuntes-theme", theme);
     } catch {
@@ -414,13 +432,73 @@
     window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
 
+  if (explorerFrame) {
+    explorerFrame.addEventListener("load", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      syncExplorerTheme(current);
+    });
+  }
+
   themeToggle.addEventListener("click", () => {
     const current = document.documentElement.getAttribute("data-theme");
     applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  // Mode switch (notes <-> explorer)
+  function setMode(mode, updateHash) {
+    const isExplorer = mode === "explorer";
+    if (layoutEl) layoutEl.hidden = isExplorer;
+    if (explorerView) explorerView.hidden = !isExplorer;
+    document.body.classList.toggle("is-explorer-mode", isExplorer);
+    if (isExplorer) {
+      closeSidebar();
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      syncExplorerTheme(current);
+    }
+    if (modeSwitch) {
+      modeSwitch.querySelectorAll("[data-mode]").forEach((btn) => {
+        const active = btn.dataset.mode === mode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+        btn.tabIndex = active ? 0 : -1;
+      });
+    }
+    if (updateHash) {
+      const nextHash = isExplorer ? "#explorador-osi" : "#" + (activeNoteId || "top");
+      if (window.location.hash !== nextHash) {
+        history.pushState(null, "", nextHash);
+      }
+    }
+  }
+
+  if (modeSwitch) {
+    modeSwitch.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mode]");
+      if (!btn) return;
+      setMode(btn.dataset.mode, true);
+    });
+  }
+
+  const brandHome = document.getElementById("brandHome");
+  if (brandHome) {
+    brandHome.addEventListener("click", () => setMode("notes", false));
+  }
+
+  window.addEventListener("hashchange", () => {
+    const h = window.location.hash.replace(/^#/, "");
+    if (h === "explorador-osi") {
+      setMode("explorer", false);
+    } else {
+      setMode("notes", false);
+      if (notes.some((n) => n.id === h) && h !== activeNoteId) {
+        selectNote(h);
+      }
+    }
   });
 
   // Initialize from hash if present
   const hashId = window.location.hash.replace(/^#/, "");
   const initial = notes.some((n) => n.id === hashId) ? hashId : activeNoteId;
   selectNote(initial);
+  setMode(hashId === "explorador-osi" ? "explorer" : "notes", false);
 })();

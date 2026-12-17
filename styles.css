@@ -636,6 +636,104 @@ mark {
   }
 }
 
+/* Mode switcher (Apuntes | Explorador OSI) */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.mode-btn.is-active {
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .mode-btn.is-active {
+  color: #0b1120;
+}
+
+/* Unified Explorer view */
+.explorer-view {
+  width: 100%;
+  height: calc(100vh - var(--topbar-h));
+  height: calc(100dvh - var(--topbar-h));
+  background-color: var(--bg);
+}
+
+.explorer-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+body.is-explorer-mode {
+  overflow: hidden;
+}
+
+body.is-explorer-mode .topbar {
+  background-color: var(--surface);
+  border-bottom-color: var(--border);
+}
+
+body.is-explorer-mode .menu-toggle,
+body.is-explorer-mode .search-field {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    height: auto;
+    min-height: var(--topbar-h);
+  }
+
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .mode-switch {
+    order: 3;
+    width: 100%;
+  }
+
+  .mode-btn {
+    flex: 1 1 0;
+    min-height: 40px;
+  }
+
+  .explorer-view {
+    height: calc(100vh - 108px);
+    height: calc(100dvh - 108px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -802,6 +802,20 @@
     }
   });
 
+  // -------------------- EMBED MODE & THEME SYNC --------------------
+  const isEmbedded = new URLSearchParams(window.location.search).get("embed") === "1";
+  if (isEmbedded) {
+    htmlEl.classList.add("is-embedded");
+  }
+
+  window.addEventListener("message", (e) => {
+    if (e.origin !== window.location.origin && e.origin !== "null") return;
+    if (!e.data || typeof e.data !== "object") return;
+    if (e.data.type === "osi-set-theme" && (e.data.theme === "dark" || e.data.theme === "light")) {
+      applyTheme(e.data.theme);
+    }
+  });
+
   // -------------------- INIT --------------------
   initTheme();
   renderTheory();

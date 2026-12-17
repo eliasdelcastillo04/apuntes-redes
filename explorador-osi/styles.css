@@ -2870,5 +2870,19 @@ table:has(#packetFlowBody) thead th,
   display: contents;
 }
 
+/* Modo embebido dentro de Apuntes (?embed=1) */
+html.is-embedded .brand,
+html.is-embedded .topbar__actions,
+html.is-embedded .topbar__link,
+html.is-embedded #themeToggle {
+  display: none !important;
+}
+
+html.is-embedded #topbar {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: var(--surface);
+}
+
 .text-wrap { overflow-wrap: anywhere; }
 .no-scroll-x { max-width: 100%; overflow-x: clip; }

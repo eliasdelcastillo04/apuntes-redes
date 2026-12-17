@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -21,8 +21,12 @@
         <a href="#top" class="brand" id="brandHome">Redes · Apuntes</a>
       </div>
 
+      <nav class="mode-switch" id="modeSwitch" role="tablist" aria-label="Secciones principales">
+        <button type="button" class="mode-btn is-active" data-mode="notes" role="tab" aria-selected="true" aria-controls="top">Apuntes</button>
+        <button type="button" class="mode-btn" data-mode="explorer" role="tab" aria-selected="false" aria-controls="explorerView" tabindex="-1">Explorador OSI</button>
+      </nav>
+
       <div class="topbar-controls">
-        <a href="explorador-osi/index.html" class="copy-md-btn" style="text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap;">Explorador OSI</a>
         <label class="search-field" for="searchInput">
           <svg class="search-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/>
@@ -71,7 +75,16 @@
     </main>
   </div>
 
-  <script src="apuntes-data.js"></script>
-  <script src="app.js"></script>
+  <section id="explorerView" class="explorer-view" role="tabpanel" aria-label="Explorador OSI interactivo" hidden>
+    <iframe
+      id="explorerFrame"
+      class="explorer-frame"
+      src="explorador-osi/index.html?embed=1"
+      title="OSI · Switch &amp; Router Explorer"
+    ></iframe>
+  </section>
+
+  <script src="apuntes-data.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
