@@ -347,11 +347,43 @@
     menuToggle.setAttribute("aria-expanded", "false");
   }
 
+  const mobileMq = window.matchMedia("(max-width: 960px)");
+
+  function applyDesktopSidebar(collapsed) {
+    document.body.classList.toggle("is-sidebar-collapsed", collapsed);
+    if (!mobileMq.matches) {
+      menuToggle.setAttribute("aria-expanded", String(!collapsed));
+      menuToggle.setAttribute(
+        "aria-label",
+        collapsed ? "Mostrar índice de apuntes" : "Ocultar índice de apuntes"
+      );
+    }
+    try {
+      localStorage.setItem("redes-apuntes-sidebar-collapsed", collapsed ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const savedCollapsed = (() => {
+    try {
+      return localStorage.getItem("redes-apuntes-sidebar-collapsed") === "1";
+    } catch {
+      return false;
+    }
+  })();
+  applyDesktopSidebar(savedCollapsed);
+
   menuToggle.addEventListener("click", () => {
-    if (sidebar.classList.contains("is-open")) {
-      closeSidebar();
+    if (mobileMq.matches) {
+      if (sidebar.classList.contains("is-open")) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
     } else {
-      openSidebar();
+      const next = !document.body.classList.contains("is-sidebar-collapsed");
+      applyDesktopSidebar(next);
     }
   });
   sidebarBackdrop.addEventListener("click", closeSidebar);

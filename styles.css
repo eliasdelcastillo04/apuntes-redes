@@ -184,8 +184,15 @@ body {
   }
 }
 
-.menu-toggle {
-  display: none;
+@media (min-width: 961px) {
+  body.is-sidebar-collapsed .layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 920px;
+  }
+
+  body.is-sidebar-collapsed .sidebar {
+    display: none;
+  }
 }
 
 .icon-moon {
